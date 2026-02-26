@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0c29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مُعلِّمتي">
+<title>مُعلِّمتي Pro ✨</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-deep: #070514;
+  --bg-card: #0f0c29;
+  --bg-card2: #1a1535;
+  --bg-card3: #231d4a;
+  --gold: #f0c040;
+  --gold2: #e8a020;
+  --gold-glow: rgba(240, 192, 64, 0.25);
+  --purple: #8b5cf6;
+  --purple2: #7c3aed;
+  --purple-light: #a78bfa;
+  --pink: #ec4899;
+  --cyan: #06b6d4;
+  --green: #10b981;
+  --red: #ef4444;
+  --text: #f0eeff;
+  --text2: #b8aee0;
+  --text3: #7c72a8;
+  --border: rgba(139, 92, 246, 0.2);
+  --border2: rgba(240, 192, 64, 0.3);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow-gold: 0 0 30px rgba(240, 192, 64, 0.2);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg-deep);
+  color: var(--text);
+  direction: rtl;
+}
+
+/* Background particles */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(139,92,246,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(240,192,64,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(6,182,212,0.05) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== LAYOUT ===== */
+#app { position:relative; height:100vh; display:flex; flex-direction:column; z-index:1; }
+
+/* ===== HEADER ===== */
+.header {
+  background: linear-gradient(135deg, rgba(15,12,41,0.95) 0%, rgba(26,21,53,0.95) 100%);
+  border-bottom: 1px solid var(--border2);
+  padding: 14px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  backdrop-filter: blur(20px);
+  position: relative;
+  z-index: 100;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 15px var(--gold-glow), 0 0 0 1px rgba(240,192,64,0.3);
+}
+.logo-text { line-height: 1.1; }
+.logo-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), #fff9e0);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-sub { font-size: 10px; color: var(--text3); letter-spacing: 1px; }
+
+.header-actions { display:flex; gap:10px; align-items:center; }
+.header-btn {
+  width: 38px; height: 38px;
+  background: rgba(139,92,246,0.15);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+  color: var(--text);
+}
+.header-btn:hover { background: rgba(139,92,246,0.3); border-color: var(--purple); }
+.notif-dot { position:relative; }
+.notif-dot::after {
+  content:'';
+  position:absolute;
+  top:6px; left:6px;
+  width:8px; height:8px;
+  background: var(--gold);
+  border-radius: 50%;
+  border: 2px solid var(--bg-card);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ===== MAIN CONTENT ===== */
+#main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+#main-content::-webkit-scrollbar { display:none; }
+.page { display:none; padding: 16px; animation: fadeUp 0.3s ease; }
+.page.active { display:block; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ===== BOTTOM NAV ===== */
+.bottom-nav {
+  background: rgba(10,8,25,0.95);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 6px 4px 8px;
+  flex-shrink: 0;
+  backdrop-filter: blur(20px);
+  position: relative;
+  z-index: 100;
+}
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(139,92,246,0.5), transparent);
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: all 0.25s;
+  position: relative;
+}
+.nav-item .nav-icon {
+  font-size: 20px;
+  transition: transform 0.25s;
+  line-height: 1;
+}
+.nav-item .nav-label {
+  font-size: 9px;
+  color: var(--text3);
+  font-weight: 500;
+  transition: color 0.25s;
+}
+.nav-item.active .nav-label { color: var(--gold); }
+.nav-item.active .nav-icon { transform: scale(1.15); filter: drop-shadow(0 0 8px var(--gold)); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 30px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  border-radius: 2px;
+}
+.nav-fab {
+  flex: none;
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px var(--gold-glow), 0 0 0 3px rgba(240,192,64,0.1);
+  margin: -14px 8px 0;
+  transition: all 0.25s;
+  font-weight: 300;
+  color: #000;
+  flex-shrink: 0;
+}
+.nav-fab:hover { transform: scale(1.08) rotate(45deg); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 100px; height: 100px;
+  background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.card-gold { border-color: var(--border2); }
+.card-gold::before { background: radial-gradient(circle, rgba(240,192,64,0.08) 0%, transparent 70%); }
+
+/* ===== STATS GRID ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s;
+}
+.stat-card:active { transform: scale(0.97); }
+.stat-card .stat-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.stat-card .stat-value {
+  font-family: 'Cairo', sans-serif;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card .stat-label { font-size: 11px; color: var(--text3); }
+.stat-purple .stat-icon { background: rgba(139,92,246,0.2); }
+.stat-purple .stat-value { color: var(--purple-light); }
+.stat-gold .stat-icon { background: rgba(240,192,64,0.15); }
+.stat-gold .stat-value { color: var(--gold); }
+.stat-green .stat-icon { background: rgba(16,185,129,0.15); }
+.stat-green .stat-value { color: var(--green); }
+.stat-red .stat-icon { background: rgba(239,68,68,0.15); }
+.stat-red .stat-value { color: var(--red); }
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  margin-top: 4px;
+}
+.section-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 3px; height: 18px;
+  background: linear-gradient(180deg, var(--gold), var(--purple));
+  border-radius: 3px;
+}
+.section-action {
+  font-size: 12px;
+  color: var(--purple-light);
+  cursor: pointer;
+  padding: 4px 10px;
+  background: rgba(139,92,246,0.1);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
+/* ===== TODAY'S SCHEDULE ===== */
+.schedule-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.schedule-item:active { transform: scale(0.98); }
+.schedule-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px currentColor;
+}
+.schedule-info { flex: 1; }
+.schedule-name {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.schedule-details { font-size: 11px; color: var(--text3); }
+.schedule-time {
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  text-align: left;
+  flex-shrink: 0;
+}
+
+/* ===== STUDENT CARDS ===== */
+.student-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.student-card {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 12px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.student-card:active { transform: scale(0.96); }
+.student-card.active-today { border-color: rgba(16,185,129,0.4); }
+.student-card.unpaid { border-color: rgba(239,68,68,0.3); }
+.student-avatar {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  margin: 0 auto 8px;
+  font-family: 'Cairo', sans-serif;
+}
+.student-name {
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.student-meta {
+  font-size: 10px;
+  color: var(--text3);
+  text-align: center;
+}
+.student-badges {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.badge {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+.badge-present { background: rgba(16,185,129,0.2); color: var(--green); }
+.badge-absent { background: rgba(239,68,68,0.2); color: var(--red); }
+.badge-paid { background: rgba(16,185,129,0.2); color: var(--green); }
+.badge-unpaid { background: rgba(239,68,68,0.2); color: var(--red); }
+.badge-partial { background: rgba(245,158,11,0.2); color: #f59e0b; }
+
+/* ===== ATTENDANCE ===== */
+.attendance-date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.date-nav-btn {
+  width: 34px; height: 34px;
+  background: rgba(139,92,246,0.15);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--text);
+  transition: all 0.2s;
+}
+.date-nav-btn:hover { background: rgba(139,92,246,0.3); }
+.date-display {
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+.date-sub { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+.attendance-list-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s;
+}
+.att-avatar {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: 'Cairo', sans-serif;
+  flex-shrink: 0;
+}
+.att-info { flex: 1; }
+.att-name { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.att-sub { font-size: 10px; color: var(--text3); }
+.att-toggle {
+  display: flex;
+  gap: 6px;
+}
+.att-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent;
+  color: var(--text);
+}
+.att-btn.present { border-color: var(--green); }
+.att-btn.present.selected { background: var(--green); border-color: var(--green); }
+.att-btn.absent { border-color: var(--red); }
+.att-btn.absent.selected { background: var(--red); border-color: var(--red); }
+.att-btn.excused { border-color: #f59e0b; }
+.att-btn.excused.selected { background: #f59e0b; border-color: #f59e0b; color: #000; }
+
+/* ===== PAYMENTS ===== */
+.payment-card {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.payment-card:active { transform: scale(0.98); }
+.pay-avatar {
+  width: 46px; height: 46px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  flex-shrink: 0;
+  font-family: 'Cairo', sans-serif;
+}
+.pay-info { flex: 1; }
+.pay-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.pay-progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  margin-bottom: 4px;
+  overflow: hidden;
+}
+.pay-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+.pay-details { font-size: 10px; color: var(--text3); }
+.pay-amount {
+  text-align: left;
+  flex-shrink: 0;
+}
+.pay-amount-value {
+  font-family: 'Cairo', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.pay-amount-label { font-size: 9px; color: var(--text3); }
+
+/* ===== SCHEDULE PAGE ===== */
+.week-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.week-tabs::-webkit-scrollbar { display:none; }
+.week-tab {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  color: var(--text2);
+}
+.week-tab.active {
+  background: linear-gradient(135deg, var(--purple2), var(--purple));
+  border-color: var(--purple);
+  color: white;
+  box-shadow: 0 4px 15px rgba(139,92,246,0.3);
+}
+
+/* ===== REPORTS ===== */
+.chart-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+.chart-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-canvas-wrap { position:relative; width:100%; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  width: 100%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  padding: 20px 20px 32px;
+}
+.modal::-webkit-scrollbar { display:none; }
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 20px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ===== FORM FIELDS ===== */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  font-size: 12px;
+  color: var(--text3);
+  margin-bottom: 6px;
+  display: block;
+  font-weight: 600;
+}
+.form-input {
+  width: 100%;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s;
+  direction: rtl;
+}
+.form-input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(139,92,246,0.15);
+}
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b8aee0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+}
+.form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn {
+  padding: 13px 20px;
+  border-radius: var(--radius-sm);
+  border: none;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000;
+  box-shadow: 0 4px 15px var(--gold-glow);
+}
+.btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px var(--gold-glow); }
+.btn-purple {
+  background: linear-gradient(135deg, var(--purple2), var(--purple));
+  color: white;
+  box-shadow: 0 4px 15px rgba(139,92,246,0.3);
+}
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-danger {
+  background: rgba(239,68,68,0.15);
+  border: 1px solid rgba(239,68,68,0.3);
+  color: var(--red);
+}
+.btn-sm { padding: 8px 14px; font-size: 12px; width: auto; border-radius: 8px; }
+.btn-row { display: flex; gap: 10px; margin-top: 6px; }
+.btn-row .btn { flex: 1; }
+
+/* ===== DAY SELECTOR ===== */
+.day-selector {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.day-chip {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--bg-card3);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text2);
+}
+.day-chip.selected {
+  background: var(--purple2);
+  border-color: var(--purple);
+  color: white;
+}
+
+/* ===== SEARCH ===== */
+.search-bar {
+  position: relative;
+  margin-bottom: 14px;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px 11px 40px;
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 13px;
+  outline: none;
+  direction: rtl;
+  transition: all 0.2s;
+}
+.search-input:focus { border-color: var(--purple); }
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 16px;
+}
+
+/* ===== FILTER TABS ===== */
+.filter-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filter-tabs::-webkit-scrollbar { display: none; }
+.filter-tab {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text3);
+}
+.filter-tab.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text3);
+}
+.empty-state .empty-icon { font-size: 50px; margin-bottom: 12px; opacity: 0.5; }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+
+/* ===== SETTINGS ===== */
+.settings-section { margin-bottom: 20px; }
+.settings-label {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  padding-right: 4px;
+}
+.settings-item {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.settings-item:hover { border-color: var(--purple); }
+.settings-item-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: rgba(139,92,246,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.settings-item-text { flex: 1; }
+.settings-item-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.settings-item-sub { font-size: 11px; color: var(--text3); }
+.settings-item-arrow { color: var(--text3); font-size: 12px; }
+
+/* ===== TOGGLE SWITCH ===== */
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--bg-card3);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.3s;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.toggle.on { background: var(--purple); border-color: var(--purple); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 2px; right: 2px;
+  transition: right 0.3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+.toggle.on::after { right: 22px; }
+
+/* ===== MONTH SELECTOR ===== */
+.month-selector {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.month-selector::-webkit-scrollbar { display:none; }
+.month-chip {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text3);
+}
+.month-chip.active { background: var(--purple2); color: white; border-color: var(--purple); }
+.month-chip.current { border-color: var(--gold); }
+
+/* ===== INSTALL PROMPT ===== */
+.install-banner {
+  position: fixed;
+  bottom: 80px;
+  left: 16px; right: 16px;
+  background: linear-gradient(135deg, var(--bg-card2), var(--bg-card3));
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 16px;
+  z-index: 500;
+  display: none;
+  box-shadow: var(--shadow-gold);
+  animation: slideUp 0.4s ease;
+}
+.install-banner.show { display: block; }
+.install-banner-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.install-banner-sub { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+.install-banner-btns { display: flex; gap: 8px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--bg-card3);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2000;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  box-shadow: var(--shadow);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error { border-color: var(--red); color: var(--red); }
+
+/* ===== STUDENT DETAIL MODAL ===== */
+.detail-header {
+  text-align: center;
+  padding: 10px 0 20px;
+}
+.detail-avatar {
+  width: 70px; height: 70px;
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  font-weight: 900;
+  margin: 0 auto 12px;
+  font-family: 'Cairo', sans-serif;
+}
+.detail-name {
+  font-family: 'Cairo', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.detail-meta { font-size: 12px; color: var(--text3); }
+.detail-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin: 16px 0;
+}
+.detail-stat {
+  background: var(--bg-card3);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.detail-stat-val {
+  font-family: 'Cairo', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.detail-stat-lbl { font-size: 10px; color: var(--text3); }
+
+/* ===== ATTENDANCE HISTORY ===== */
+.att-history-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+.att-dot {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+}
+.att-dot.present { background: rgba(16,185,129,0.3); color: var(--green); }
+.att-dot.absent { background: rgba(239,68,68,0.3); color: var(--red); }
+.att-dot.excused { background: rgba(245,158,11,0.3); color: #f59e0b; }
+.att-dot.none { background: rgba(255,255,255,0.05); color: transparent; }
+
+/* ===== WHATSAPP ===== */
+.whatsapp-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(37,211,102,0.15);
+  border: 1px solid rgba(37,211,102,0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #25d366;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.whatsapp-btn:hover { background: rgba(37,211,102,0.25); }
+
+/* ===== LOADING ===== */
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 30px auto;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== FINANCIAL SUMMARY ===== */
+.finance-summary {
+  background: linear-gradient(135deg, rgba(240,192,64,0.1), rgba(139,92,246,0.1));
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.finance-summary::after {
+  content: '💰';
+  position: absolute;
+  left: -10px; top: -10px;
+  font-size: 80px;
+  opacity: 0.05;
+}
+.finance-amount {
+  font-family: 'Cairo', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.finance-label { font-size: 12px; color: var(--text3); margin-bottom: 14px; }
+.finance-row { display: flex; gap: 10px; }
+.finance-item {
+  flex: 1;
+  background: rgba(0,0,0,0.2);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: center;
+}
+.finance-item-val {
+  font-family: 'Cairo', sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.finance-item-lbl { font-size: 10px; color: var(--text3); }
+
+/* ===== COLOR AVATARS ===== */
+.color-0 { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+.color-1 { background: linear-gradient(135deg, #db2777, #f472b6); }
+.color-2 { background: linear-gradient(135deg, #0891b2, #38bdf8); }
+.color-3 { background: linear-gradient(135deg, #059669, #34d399); }
+.color-4 { background: linear-gradient(135deg, #d97706, #fbbf24); color: #000 !important; }
+.color-5 { background: linear-gradient(135deg, #dc2626, #f87171); }
+.color-6 { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+.color-7 { background: linear-gradient(135deg, #0284c7, #22d3ee); }
+.color-8 { background: linear-gradient(135deg, #ca8a04, #fde047); color: #000 !important; }
+.color-9 { background: linear-gradient(135deg, #9333ea, #c084fc); }
+
+/* ===== SCROLL HELPERS ===== */
+.scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* ===== REPORT ITEMS ===== */
+.report-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.report-row:last-child { border-bottom: none; }
+.report-label { font-size: 13px; color: var(--text2); }
+.report-value { font-size: 13px; font-weight: 700; }
+
+/* ALERTS */
+.alert-card {
+  background: rgba(239,68,68,0.1);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alert-icon { font-size: 20px; }
+.alert-text { font-size: 12px; color: var(--text2); }
+.alert-name { font-weight: 700; color: var(--text); font-size: 13px; }
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-text">
+        <div class="logo-title">مُعلِّمتي Pro</div>
+        <div class="logo-sub">TEACHER ASSISTANT</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="header-btn notif-dot" onclick="toggleNotifications()" title="الإشعارات">🔔</div>
+      <div class="header-btn" onclick="showPage('settings')" title="الإعدادات">⚙️</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div class="stats-grid">
+        <div class="stat-card stat-purple" onclick="showPage('students')">
+          <div class="stat-icon">👥</div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">إجمالي الطلاب</div>
+        </div>
+        <div class="stat-card stat-gold" onclick="showPage('attendance')">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-present">0</div>
+          <div class="stat-label">حضور اليوم</div>
+        </div>
+        <div class="stat-card stat-green" onclick="showPage('payments')">
+          <div class="stat-icon">💰</div>
+          <div class="stat-value" id="stat-paid">0</div>
+          <div class="stat-label">دفعوا هذا الشهر</div>
+        </div>
+        <div class="stat-card stat-red" onclick="showPage('payments')">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-value" id="stat-unpaid">0</div>
+          <div class="stat-label">لم يدفعوا</div>
+        </div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <div class="section-header">
+        <div class="section-title">حصص اليوم</div>
+        <div class="section-action" onclick="showPage('schedule')">الجدول الكامل</div>
+      </div>
+      <div id="today-schedule">
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p>لا توجد حصص اليوم<br>اضغط على الجدول لإضافة حصص</p>
+        </div>
+      </div>
+
+      <!-- Unpaid Alerts -->
+      <div id="unpaid-alerts-section" style="display:none">
+        <div class="section-header">
+          <div class="section-title">⚠️ لم يدفعوا هذا الشهر</div>
+        </div>
+        <div id="unpaid-alerts"></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS PAGE -->
+    <div class="page" id="page-students">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="ابحث عن طالب..." id="student-search" oninput="filterStudents()">
+      </div>
+      <div id="student-grid" class="student-grid"></div>
+    </div>
+
+    <!-- ATTENDANCE PAGE -->
+    <div class="page" id="page-attendance">
+      <div class="attendance-date-nav">
+        <div class="date-nav-btn" onclick="changeAttDate(-1)">▶</div>
+        <div>
+          <div class="date-display" id="att-date-display"></div>
+          <div class="date-sub" id="att-date-sub"></div>
+        </div>
+        <div class="date-nav-btn" onclick="changeAttDate(1)">◀</div>
+      </div>
+      <div id="attendance-list"></div>
+      <div id="att-save-btn" style="display:none">
+        <button class="btn btn-gold" onclick="saveAttendance()">💾 حفظ الحضور</button>
+      </div>
+    </div>
+
+    <!-- SCHEDULE PAGE -->
+    <div class="page" id="page-schedule">
+      <div class="week-tabs" id="week-tabs"></div>
+      <div id="schedule-list"></div>
+      <button class="btn btn-purple" onclick="openAddLesson()">➕ إضافة حصة</button>
+    </div>
+
+    <!-- PAYMENTS PAGE -->
+    <div class="page" id="page-payments">
+      <div class="month-selector" id="month-selector"></div>
+      <div class="finance-summary">
+        <div class="finance-amount" id="pay-total">0 جنيه</div>
+        <div class="finance-label">إجمالي المدفوعات هذا الشهر</div>
+        <div class="finance-row">
+          <div class="finance-item">
+            <div class="finance-item-val" id="pay-count-paid">0</div>
+            <div class="finance-item-lbl">دفعوا بالكامل</div>
+          </div>
+          <div class="finance-item">
+            <div class="finance-item-val" id="pay-count-partial">0</div>
+            <div class="finance-item-lbl">جزئي</div>
+          </div>
+          <div class="finance-item">
+            <div class="finance-item-val" id="pay-count-unpaid">0</div>
+            <div class="finance-item-lbl">لم يدفعوا</div>
+          </div>
+        </div>
+      </div>
+      <div class="filter-tabs">
+        <div class="filter-tab active" onclick="filterPayments('all', this)">الكل</div>
+        <div class="filter-tab" onclick="filterPayments('paid', this)">مدفوع</div>
+        <div class="filter-tab" onclick="filterPayments('partial', this)">جزئي</div>
+        <div class="filter-tab" onclick="filterPayments('unpaid', this)">غير مدفوع</div>
+      </div>
+      <div id="payments-list"></div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="chart-card">
+        <div class="chart-title">📊 حضور الأسبوع الحالي</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-attendance" height="200"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">💰 المدفوعات الشهرية</div>
+        <div class="chart-canvas-wrap"><canvas id="chart-payments" height="200"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="chart-title">📋 ملخص عام</div>
+        <div id="general-report"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="settings-section">
+        <div class="settings-label">البيانات</div>
+        <div class="settings-item" onclick="exportData()">
+          <div class="settings-item-icon">📤</div>
+          <div class="settings-item-text">
+            <div class="settings-item-title">تصدير البيانات</div>
+            <div class="settings-item-sub">حفظ كملف نصي</div>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="importDataPrompt()">
+          <div class="settings-item-icon">📥</div>
+          <div class="settings-item-text">
+            <div class="settings-item-title">استيراد البيانات</div>
+            <div class="settings-item-sub">استعادة من ملف</div>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">المواد الدراسية</div>
+        <div id="subjects-list"></div>
+        <button class="btn btn-outline" style="margin-top:8px" onclick="addSubjectPrompt()">➕ إضافة مادة</button>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">التطبيق</div>
+        <div class="settings-item" onclick="showInstallGuide()">
+          <div class="settings-item-icon">📲</div>
+          <div class="settings-item-text">
+            <div class="settings-item-title">تثبيت التطبيق</div>
+            <div class="settings-item-sub">يعمل بدون إنترنت</div>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+        <div class="settings-item" onclick="confirmClearData()">
+          <div class="settings-item-icon" style="background:rgba(239,68,68,0.15)">🗑️</div>
+          <div class="settings-item-text">
+            <div class="settings-item-title" style="color:var(--red)">مسح كل البيانات</div>
+            <div class="settings-item-sub">لا يمكن التراجع</div>
+          </div>
+          <div class="settings-item-arrow">›</div>
+        </div>
+      </div>
+      <div style="text-align:center; padding: 20px 0; color: var(--text3); font-size: 12px;">
+        مُعلِّمتي Pro v2.0<br>
+        <span style="color: var(--gold); font-size: 10px;">✨ النسخة المحترفة</span>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="showPage('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">الرئيسية</div>
+    </div>
+    <div class="nav-item" id="nav-students" onclick="showPage('students')">
+      <div class="nav-icon">👥</div>
+      <div class="nav-label">الطلاب</div>
+    </div>
+    <div class="nav-fab" onclick="openAddStudent()">＋</div>
+    <div class="nav-item" id="nav-attendance" onclick="showPage('attendance')">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label">الحضور</div>
+    </div>
+    <div class="nav-item" id="nav-reports" onclick="showPage('reports')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">تقارير</div>
+    </div>
+  </div>
+</div><!-- end app -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="install-banner-title">🎓 ثبّتي التطبيق!</div>
+  <div class="install-banner-sub">يعمل بدون إنترنت مثل تطبيق حقيقي</div>
+  <div class="install-banner-btns">
+    <button class="btn btn-gold btn-sm" id="install-btn" onclick="installApp()">📲 تثبيت الآن</button>
+    <button class="btn btn-outline btn-sm" onclick="document.getElementById('install-banner').classList.remove('show')">لاحقاً</button>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Student Modal -->
+<div class="modal-overlay" id="modal-add-student">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">➕ طالب جديد</div>
+    <div class="form-group">
+      <label class="form-label">الاسم الكامل *</label>
+      <input type="text" class="form-input" id="s-name" placeholder="اسم الطالب">
+    </div>
+    <div class="form-grid2">
+      <div class="form-group">
+        <label class="form-label">المجموعة / الصف</label>
+        <input type="text" class="form-input" id="s-group" placeholder="مثال: A1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">المادة</label>
+        <select class="form-input form-select" id="s-subject"><option value="">اختر مادة</option></select>
+      </div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-group">
+        <label class="form-label">رسوم الحصة (جنيه)</label>
+        <input type="number" class="form-input" id="s-fee" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">موبايل ولي الأمر</label>
+        <input type="tel" class="form-input" id="s-phone" placeholder="01X...">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ملاحظات</label>
+      <input type="text" class="form-input" id="s-notes" placeholder="أي ملاحظات إضافية...">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-student')">إلغاء</button>
+      <button class="btn btn-gold" onclick="saveStudent()">✅ حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal-overlay" id="modal-student-detail">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="student-detail-content"></div>
+  </div>
+</div>
+
+<!-- Add Lesson Modal -->
+<div class="modal-overlay" id="modal-add-lesson">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📅 إضافة حصة</div>
+    <div class="form-group">
+      <label class="form-label">اليوم</label>
+      <div class="day-selector" id="day-selector">
+        <div class="day-chip" data-day="0" onclick="selectDay(this)">الأحد</div>
+        <div class="day-chip" data-day="1" onclick="selectDay(this)">الاثنين</div>
+        <div class="day-chip" data-day="2" onclick="selectDay(this)">الثلاثاء</div>
+        <div class="day-chip" data-day="3" onclick="selectDay(this)">الأربعاء</div>
+        <div class="day-chip" data-day="4" onclick="selectDay(this)">الخميس</div>
+        <div class="day-chip" data-day="5" onclick="selectDay(this)">الجمعة</div>
+        <div class="day-chip" data-day="6" onclick="selectDay(this)">السبت</div>
+      </div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-group">
+        <label class="form-label">الوقت</label>
+        <input type="time" class="form-input" id="l-time">
+      </div>
+      <div class="form-group">
+        <label class="form-label">اسم الحصة *</label>
+        <input type="text" class="form-input" id="l-name" placeholder="اسم الحصة">
+      </div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-group">
+        <label class="form-label">المجموعة</label>
+        <input type="text" class="form-input" id="l-group" placeholder="A1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">المدة</label>
+        <select class="form-input form-select" id="l-duration">
+          <option value="45">45 دقيقة</option>
+          <option value="60" selected>ساعة</option>
+          <option value="90">ساعة ونص</option>
+          <option value="120">ساعتين</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">لون الحصة</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px" id="lesson-colors">
+        <div class="color-dot" data-color="#8b5cf6" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#8b5cf6;cursor:pointer;border:2px solid white"></div>
+        <div class="color-dot" data-color="#ec4899" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#ec4899;cursor:pointer;border:2px solid transparent"></div>
+        <div class="color-dot" data-color="#06b6d4" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#06b6d4;cursor:pointer;border:2px solid transparent"></div>
+        <div class="color-dot" data-color="#10b981" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#10b981;cursor:pointer;border:2px solid transparent"></div>
+        <div class="color-dot" data-color="#f59e0b" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#f59e0b;cursor:pointer;border:2px solid transparent"></div>
+        <div class="color-dot" data-color="#ef4444" onclick="selectColor(this)" style="width:28px;height:28px;border-radius:8px;background:#ef4444;cursor:pointer;border:2px solid transparent"></div>
+      </div>
+    </div>
+    <input type="hidden" id="lesson-edit-id" value="">
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal('modal-add-lesson')">إلغاء</button>
+      <button class="btn btn-danger btn-sm" id="lesson-delete-btn" style="display:none" onclick="deleteLesson()">🗑️ حذف</button>
+      <button class="btn btn-gold" onclick="saveLesson()">✅ حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💸 تسجيل دفعة</div>
+    <div id="payment-student-info" style="margin-bottom:16px"></div>
+    <div class="form-group">
+      <label class="form-label">المبلغ (جنيه) *</label>
+      <input type="number" class="form-input" id="p-amount" placeholder="0">
+    </div>
+    <div class="form-group">
+      <label class="form-label">الشهر</label>
+      <select class="form-input form-select" id="p-month"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ملاحظة</label>
+      <input type="text" class="form-input" id="p-note" placeholder="ملاحظة اختيارية">
+    </div>
+    <input type="hidden" id="p-student-id">
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="closeModal('modal-payment')">إلغاء</button>
+      <button class="btn btn-gold" onclick="savePayment()">💰 تسجيل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install Guide Modal -->
+<div class="modal-overlay" id="modal-install">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📲 تثبيت التطبيق</div>
+    <div style="margin-bottom:20px">
+      <div style="background:var(--bg-card2);border-radius:12px;padding:14px;margin-bottom:10px">
+        <div style="font-weight:700;margin-bottom:8px;color:var(--gold)">📱 Android / Chrome</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          1. اضغط على ⋮ (القائمة) في أعلى يمين المتصفح<br>
+          2. اختر "إضافة إلى الشاشة الرئيسية"<br>
+          3. اضغط "إضافة" ✅
+        </div>
+      </div>
+      <div style="background:var(--bg-card2);border-radius:12px;padding:14px">
+        <div style="font-weight:700;margin-bottom:8px;color:var(--purple-light)">🍎 iPhone / Safari</div>
+        <div style="font-size:13px;color:var(--text2);line-height:1.8">
+          1. اضغط على زر ⎙ مشاركة في أسفل Safari<br>
+          2. اختر "إضافة إلى الشاشة الرئيسية" ➕<br>
+          3. اضغط "إضافة" ✅
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-gold" onclick="closeModal('modal-install')">✅ فهمت!</button>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+let db = {
+  students: [],
+  attendance: {}, // { 'YYYY-MM-DD': { studentId: 'present'|'absent'|'excused' } }
+  payments: {},   // { studentId: { 'YYYY-MM': amount } }
+  lessons: [],    // { id, day, time, name, group, duration, color }
+  subjects: ['رياضيات','علوم','عربي','انجليزي','فيزياء','كيمياء','احياء','جيولوجيا']
+};
+
+let currentPage = 'home';
+let attCurrentDate = new Date();
+let currentPayMonth = new Date().getMonth();
+let currentPayFilter = 'all';
+let editingStudentId = null;
+let selectedLessonColor = '#8b5cf6';
+let selectedLessonDay = -1;
+let deferredInstall = null;
+let charts = {};
+
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+
+// ===== STORAGE =====
+function saveDB() { localStorage.setItem('mualimati_pro', JSON.stringify(db)); }
+function loadDB() {
+  const s = localStorage.getItem('mualimati_pro');
+  if (s) {
+    const parsed = JSON.parse(s);
+    db = { ...db, ...parsed };
+  }
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+  currentPage = name;
+  renderPage(name);
+}
+
+function renderPage(name) {
+  if (name === 'home') renderHome();
+  else if (name === 'students') renderStudents();
+  else if (name === 'attendance') renderAttendance();
+  else if (name === 'schedule') renderSchedule();
+  else if (name === 'payments') renderPayments();
+  else if (name === 'reports') renderReports();
+  else if (name === 'settings') renderSettings();
+}
+
+// ===== HOME =====
+function renderHome() {
+  const today = dateKey(attCurrentDate);
+  const todayDay = new Date().getDay();
+
+  document.getElementById('stat-total').textContent = db.students.length;
+
+  const att = db.attendance[today] || {};
+  const presentCount = Object.values(att).filter(v => v === 'present').length;
+  document.getElementById('stat-present').textContent = presentCount;
+
+  const currMonth = monthKey(new Date());
+  const paidCount = db.students.filter(s => {
+    const paid = (db.payments[s.id] || {})[currMonth] || 0;
+    const expected = (s.fee || 0) * 4;
+    return paid >= expected && expected > 0;
+  }).length;
+  const unpaidCount = db.students.filter(s => {
+    const paid = (db.payments[s.id] || {})[currMonth] || 0;
+    return paid === 0 && (s.fee || 0) > 0;
+  }).length;
+  document.getElementById('stat-paid').textContent = paidCount;
+  document.getElementById('stat-unpaid').textContent = unpaidCount;
+
+  // Today's lessons
+  const todayLessons = db.lessons.filter(l => l.day == todayDay).sort((a,b) => a.time.localeCompare(b.time));
+  const schedEl = document.getElementById('today-schedule');
+  if (todayLessons.length === 0) {
+    schedEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><p>لا توجد حصص اليوم</p></div>`;
+  } else {
+    schedEl.innerHTML = todayLessons.map(l => `
+      <div class="schedule-item" onclick="showPage('schedule')">
+        <div class="schedule-dot" style="color:${l.color};background:${l.color}"></div>
+        <div class="schedule-info">
+          <div class="schedule-name">${l.name}</div>
+          <div class="schedule-details">${l.group ? l.group + ' • ' : ''}${l.duration} دقيقة</div>
+        </div>
+        <div class="schedule-time">${formatTime(l.time)}</div>
+      </div>
+    `).join('');
+  }
+
+  // Unpaid alerts
+  const unpaid = db.students.filter(s => {
+    const paid = (db.payments[s.id] || {})[currMonth] || 0;
+    return paid === 0 && (s.fee || 0) > 0;
+  });
+  const alertsSection = document.getElementById('unpaid-alerts-section');
+  const alertsEl = document.getElementById('unpaid-alerts');
+  if (unpaid.length > 0) {
+    alertsSection.style.display = 'block';
+    alertsEl.innerHTML = unpaid.slice(0,5).map(s => `
+      <div class="alert-card" onclick="openPaymentModal(${s.id})">
+        <div class="alert-icon">⚠️</div>
+        <div>
+          <div class="alert-name">${s.name}</div>
+          <div class="alert-text">${s.subject || ''} ${s.group ? '• ' + s.group : ''} • ${s.fee || 0} جنيه/حصة</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    alertsSection.style.display = 'none';
+  }
+}
+
+// ===== STUDENTS =====
+function renderStudents() {
+  const search = (document.getElementById('student-search')?.value || '').toLowerCase();
+  const filtered = db.students.filter(s => !search || s.name.toLowerCase().includes(search) || (s.group||'').toLowerCase().includes(search));
+  const el = document.getElementById('student-grid');
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">👥</div><p>لا يوجد طلاب<br>اضغط + لإضافة طالب</p></div>`;
+    return;
+  }
+  const today = dateKey(new Date());
+  const att = db.attendance[today] || {};
+  const currMonth = monthKey(new Date());
+  el.innerHTML = filtered.map(s => {
+    const colorClass = 'color-' + (s.id % 10);
+    const initials = s.name.split(' ').map(n => n[0]).join('').substring(0,2);
+    const isPresent = att[s.id] === 'present';
+    const paid = (db.payments[s.id] || {})[currMonth] || 0;
+    const expected = (s.fee || 0) * 4;
+    const payStatus = paid === 0 ? 'unpaid' : (paid >= expected ? 'paid' : 'partial');
+    return `
+      <div class="student-card ${isPresent ? 'active-today' : ''} ${payStatus === 'unpaid' ? 'unpaid' : ''}" onclick="openStudentDetail(${s.id})">
+        <div class="student-avatar ${colorClass}">${initials}</div>
+        <div class="student-name">${s.name}</div>
+        <div class="student-meta">${s.group || ''} ${s.subject ? '• ' + s.subject : ''}</div>
+        <div class="student-badges">
+          ${isPresent ? '<span class="badge badge-present">✓ حاضر</span>' : ''}
+          <span class="badge badge-${payStatus}">${payStatus === 'paid' ? '✓ مدفوع' : payStatus === 'partial' ? 'جزئي' : '⚠ غير مدفوع'}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filterStudents() { renderStudents(); }
+
+// ===== ATTENDANCE =====
+function renderAttendance() {
+  const dateDisp = document.getElementById('att-date-display');
+  const dateSub = document.getElementById('att-date-sub');
+  const today = dateKey(attCurrentDate);
+  const dayName = DAYS[attCurrentDate.getDay()];
+  dateDisp.textContent = `${dayName} ${attCurrentDate.getDate()} ${MONTHS[attCurrentDate.getMonth()]}`;
+  dateSub.textContent = today;
+
+  const att = db.attendance[today] || {};
+  const el = document.getElementById('attendance-list');
+  const saveBtn = document.getElementById('att-save-btn');
+
+  if (db.students.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><p>أضف طلاب أولاً</p></div>`;
+    saveBtn.style.display = 'none';
+    return;
+  }
+  saveBtn.style.display = 'block';
+
+  el.innerHTML = db.students.map(s => {
+    const colorClass = 'color-' + (s.id % 10);
+    const initials = s.name.split(' ').map(n => n[0]).join('').substring(0,2);
+    const status = att[s.id] || 'none';
+    return `
+      <div class="attendance-list-item">
+        <div class="att-avatar ${colorClass}">${initials}</div>
+        <div class="att-info">
+          <div class="att-name">${s.name}</div>
+          <div class="att-sub">${s.group || ''} ${s.subject ? '• ' + s.subject : ''}</div>
+        </div>
+        <div class="att-toggle">
+          <div class="att-btn present ${status === 'present' ? 'selected' : ''}" onclick="setAtt('${today}',${s.id},'present',this)">✓</div>
+          <div class="att-btn excused ${status === 'excused' ? 'selected' : ''}" onclick="setAtt('${today}',${s.id},'excused',this)">⚡</div>
+          <div class="att-btn absent ${status === 'absent' ? 'selected' : ''}" onclick="setAtt('${today}',${s.id},'absent',this)">✗</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setAtt(dateKey, studentId, status, btn) {
+  if (!db.attendance[dateKey]) db.attendance[dateKey] = {};
+  const current = db.attendance[dateKey][studentId];
+  if (current === status) {
+    delete db.attendance[dateKey][studentId];
+  } else {
+    db.attendance[dateKey][studentId] = status;
+  }
+  renderAttendance();
+}
+
+function changeAttDate(delta) {
+  attCurrentDate.setDate(attCurrentDate.getDate() + delta);
+  renderAttendance();
+}
+
+function saveAttendance() {
+  saveDB();
+  showToast('✅ تم حفظ الحضور', 'success');
+  renderHome();
+}
+
+// ===== SCHEDULE =====
+let scheduleDay = new Date().getDay();
+
+function renderSchedule() {
+  const tabsEl = document.getElementById('week-tabs');
+  tabsEl.innerHTML = DAYS.map((d,i) => `
+    <div class="week-tab ${i === scheduleDay ? 'active' : ''}" onclick="selectScheduleDay(${i})">${d}</div>
+  `).join('');
+  renderScheduleList();
+}
+
+function selectScheduleDay(day) {
+  scheduleDay = day;
+  renderSchedule();
+}
+
+function renderScheduleList() {
+  const el = document.getElementById('schedule-list');
+  const dayLessons = db.lessons.filter(l => l.day == scheduleDay).sort((a,b) => a.time.localeCompare(b.time));
+  if (dayLessons.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div><p>لا توجد حصص هذا اليوم</p></div>`;
+    return;
+  }
+  el.innerHTML = dayLessons.map(l => `
+    <div class="schedule-item" onclick="editLesson(${l.id})">
+      <div class="schedule-dot" style="color:${l.color};background:${l.color}"></div>
+      <div class="schedule-info">
+        <div class="schedule-name">${l.name}</div>
+        <div class="schedule-details">${l.group ? l.group + ' • ' : ''}${l.duration} دقيقة</div>
+      </div>
+      <div class="schedule-time">${formatTime(l.time)}</div>
+    </div>
+  `).join('');
+}
+
+// ===== PAYMENTS =====
+function renderPayments() {
+  const monthSel = document.getElementById('month-selector');
+  const now = new Date();
+  monthSel.innerHTML = MONTHS.map((m, i) => {
+    const isCurrent = i === now.getMonth();
+    const isSelected = i === currentPayMonth;
+    return `<div class="month-chip ${isSelected ? 'active' : ''} ${isCurrent ? 'current' : ''}" onclick="selectPayMonth(${i}, this)">${m}</div>`;
+  }).join('');
+
+  const monthStr = monthKey2(currentPayMonth, now.getFullYear());
+  let total = 0, paidCount = 0, partialCount = 0, unpaidCount = 0;
+
+  const el = document.getElementById('payments-list');
+  const filtered = db.students.filter(s => {
+    const paid = (db.payments[s.id] || {})[monthStr] || 0;
+    const expected = (s.fee || 0) * 4;
+    const status = paid === 0 ? 'unpaid' : (paid >= expected ? 'paid' : 'partial');
+    total += paid;
+    if (status === 'paid') paidCount++;
+    else if (status === 'partial') partialCount++;
+    else if ((s.fee||0) > 0) unpaidCount++;
+    if (currentPayFilter === 'all') return true;
+    return status === currentPayFilter;
+  });
+
+  document.getElementById('pay-total').textContent = total.toLocaleString() + ' جنيه';
+  document.getElementById('pay-count-paid').textContent = paidCount;
+  document.getElementById('pay-count-partial').textContent = partialCount;
+  document.getElementById('pay-count-unpaid').textContent = unpaidCount;
+
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">💸</div><p>لا يوجد نتائج</p></div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(s => {
+    const paid = (db.payments[s.id] || {})[monthStr] || 0;
+    const expected = (s.fee || 0) * 4;
+    const status = paid === 0 ? 'unpaid' : (paid >= expected ? 'paid' : 'partial');
+    const pct = expected > 0 ? Math.min(100, (paid / expected) * 100) : 0;
+    const colorClass = 'color-' + (s.id % 10);
+    const initials = s.name.split(' ').map(n => n[0]).join('').substring(0,2);
+    const statusColor = status === 'paid' ? 'var(--green)' : status === 'partial' ? '#f59e0b' : 'var(--red)';
+    const statusLabel = status === 'paid' ? 'مدفوع بالكامل' : status === 'partial' ? 'جزئي' : 'لم يدفع';
+    return `
+      <div class="payment-card" onclick="openPaymentModal(${s.id})">
+        <div class="pay-avatar ${colorClass}">${initials}</div>
+        <div class="pay-info">
+          <div class="pay-name">${s.name}</div>
+          <div class="pay-progress-bar">
+            <div class="pay-progress-fill" style="width:${pct}%;background:${statusColor}"></div>
+          </div>
+          <div class="pay-details">${s.group || ''} • ${statusLabel}</div>
+        </div>
+        <div class="pay-amount">
+          <div class="pay-amount-value" style="color:${statusColor}">${paid.toLocaleString()}</div>
+          <div class="pay-amount-label">من ${expected.toLocaleString()} ج</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectPayMonth(idx, el) {
+  currentPayMonth = idx;
+  renderPayments();
+}
+
+function filterPayments(filter, el) {
+  currentPayFilter = filter;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderPayments();
+}
+
+// ===== REPORTS =====
+function renderReports() {
+  renderAttendanceChart();
+  renderPaymentsChart();
+  renderGeneralReport();
+}
+
+function renderAttendanceChart() {
+  const ctx = document.getElementById('chart-attendance').getContext('2d');
+  if (charts.att) charts.att.destroy();
+
+  const labels = [];
+  const presentData = [];
+  const absentData = [];
+  const now = new Date();
+
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - i);
+    const key = dateKey(d);
+    const att = db.attendance[key] || {};
+    labels.push(DAYS[d.getDay()].substring(0,3));
+    presentData.push(Object.values(att).filter(v => v === 'present').length);
+    absentData.push(Object.values(att).filter(v => v === 'absent').length);
+  }
+
+  charts.att = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'حضور', data: presentData, backgroundColor: 'rgba(16,185,129,0.7)', borderRadius: 6 },
+        { label: 'غياب', data: absentData, backgroundColor: 'rgba(239,68,68,0.5)', borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#b8aee0', font: { family: 'Tajawal' } } } },
+      scales: {
+        x: { ticks: { color: '#7c72a8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#7c72a8', stepSize: 1 }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+function renderPaymentsChart() {
+  const ctx = document.getElementById('chart-payments').getContext('2d');
+  if (charts.pay) charts.pay.destroy();
+
+  const now = new Date();
+  const labels = [];
+  const data = [];
+
+  for (let i = 5; i >= 0; i--) {
+    const month = (now.getMonth() - i + 12) % 12;
+    const year = month > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
+    const key = monthKey2(month, year);
+    const total = db.students.reduce((sum, s) => sum + ((db.payments[s.id] || {})[key] || 0), 0);
+    labels.push(MONTHS[month].substring(0,3));
+    data.push(total);
+  }
+
+  charts.pay = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'المدفوعات (جنيه)',
+        data,
+        borderColor: '#f0c040',
+        backgroundColor: 'rgba(240,192,64,0.1)',
+        tension: 0.4,
+        fill: true,
+        pointBackgroundColor: '#f0c040',
+        pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { labels: { color: '#b8aee0', font: { family: 'Tajawal' } } } },
+      scales: {
+        x: { ticks: { color: '#7c72a8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#7c72a8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+}
+
+function renderGeneralReport() {
+  const el = document.getElementById('general-report');
+  const total = db.students.length;
+  const currMonth = monthKey(new Date());
+
+  let totalEarned = 0;
+  let totalExpected = 0;
+  db.students.forEach(s => {
+    totalEarned += (db.payments[s.id] || {})[currMonth] || 0;
+    totalExpected += (s.fee || 0) * 4;
+  });
+
+  const totalAttDays = Object.keys(db.attendance).length;
+  const avgAtt = totalAttDays > 0 ? Math.round(
+    Object.values(db.attendance).reduce((sum, day) =>
+      sum + Object.values(day).filter(v => v === 'present').length, 0) / totalAttDays
+  ) : 0;
+
+  el.innerHTML = `
+    <div class="report-row"><div class="report-label">إجمالي الطلاب</div><div class="report-value" style="color:var(--purple-light)">${total} طالب</div></div>
+    <div class="report-row"><div class="report-label">المتوسط اليومي للحضور</div><div class="report-value" style="color:var(--green)">${avgAtt} طالب</div></div>
+    <div class="report-row"><div class="report-label">المدفوعات هذا الشهر</div><div class="report-value" style="color:var(--gold)">${totalEarned.toLocaleString()} ج</div></div>
+    <div class="report-row"><div class="report-label">المتوقع هذا الشهر</div><div class="report-value" style="color:var(--text2)">${totalExpected.toLocaleString()} ج</div></div>
+    <div class="report-row"><div class="report-label">نسبة التحصيل</div><div class="report-value" style="color:${totalExpected > 0 && totalEarned/totalExpected >= 0.7 ? 'var(--green)' : 'var(--red)'}">${totalExpected > 0 ? Math.round(totalEarned/totalExpected*100) : 0}%</div></div>
+    <div class="report-row"><div class="report-label">إجمالي الحصص</div><div class="report-value" style="color:var(--cyan)">${db.lessons.length} حصة</div></div>
+  `;
+}
+
+// ===== SETTINGS =====
+function renderSettings() {
+  const el = document.getElementById('subjects-list');
+  el.innerHTML = db.subjects.map((s, i) => `
+    <div class="settings-item">
+      <div class="settings-item-icon">📚</div>
+      <div class="settings-item-text"><div class="settings-item-title">${s}</div></div>
+      <div onclick="deleteSubject(${i})" style="color:var(--red);cursor:pointer;padding:4px">🗑️</div>
+    </div>
+  `).join('');
+}
+
+// ===== MODALS =====
+function openAddStudent() {
+  editingStudentId = null;
+  document.getElementById('s-name').value = '';
+  document.getElementById('s-group').value = '';
+  document.getElementById('s-fee').value = '';
+  document.getElementById('s-phone').value = '';
+  document.getElementById('s-notes').value = '';
+  const subSel = document.getElementById('s-subject');
+  subSel.innerHTML = '<option value="">اختر مادة</option>' + db.subjects.map(s => `<option>${s}</option>`).join('');
+  openModal('modal-add-student');
+}
+
+function saveStudent() {
+  const name = document.getElementById('s-name').value.trim();
+  if (!name) { showToast('أدخل اسم الطالب', 'error'); return; }
+  const student = {
+    id: editingStudentId || Date.now(),
+    name,
+    group: document.getElementById('s-group').value.trim(),
+    subject: document.getElementById('s-subject').value,
+    fee: parseInt(document.getElementById('s-fee').value) || 0,
+    phone: document.getElementById('s-phone').value.trim(),
+    notes: document.getElementById('s-notes').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+  if (editingStudentId) {
+    const idx = db.students.findIndex(s => s.id === editingStudentId);
+    if (idx >= 0) db.students[idx] = student;
+  } else {
+    db.students.push(student);
+  }
+  saveDB();
+  closeModal('modal-add-student');
+  showToast('✅ تم حفظ الطالب', 'success');
+  renderPage(currentPage);
+  renderHome();
+}
+
+function openStudentDetail(id) {
+  const s = db.students.find(st => st.id === id);
+  if (!s) return;
+  const colorClass = 'color-' + (s.id % 10);
+  const initials = s.name.split(' ').map(n => n[0]).join('').substring(0,2);
+  const currMonth = monthKey(new Date());
+  const paid = (db.payments[s.id] || {})[currMonth] || 0;
+  const expected = (s.fee || 0) * 4;
+
+  // Attendance stats
+  let totalPresent = 0, totalAbsent = 0, totalDays = 0;
+  Object.values(db.attendance).forEach(day => {
+    if (day[s.id]) {
+      totalDays++;
+      if (day[s.id] === 'present') totalPresent++;
+      else if (day[s.id] === 'absent') totalAbsent++;
+    }
+  });
+  const attRate = totalDays > 0 ? Math.round(totalPresent / totalDays * 100) : 0;
+
+  // Last 30 attendance dots
+  const dots = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = dateKey(d);
+    const status = (db.attendance[key] || {})[s.id];
+    dots.push(`<div class="att-dot ${status || 'none'}">${status === 'present' ? '✓' : status === 'absent' ? '✗' : status === 'excused' ? '!' : ''}</div>`);
+  }
+
+  const content = `
+    <div class="detail-header">
+      <div class="detail-avatar ${colorClass}">${initials}</div>
+      <div class="detail-name">${s.name}</div>
+      <div class="detail-meta">${s.group || ''} ${s.subject ? '• ' + s.subject : ''}</div>
+      ${s.fee ? `<div class="detail-meta" style="margin-top:4px;color:var(--gold)">${s.fee} جنيه/حصة</div>` : ''}
+    </div>
+    <div class="detail-stats">
+      <div class="detail-stat">
+        <div class="detail-stat-val" style="color:var(--green)">${totalPresent}</div>
+        <div class="detail-stat-lbl">حضور</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-val" style="color:var(--red)">${totalAbsent}</div>
+        <div class="detail-stat-lbl">غياب</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-val" style="color:var(--gold)">${attRate}%</div>
+        <div class="detail-stat-lbl">معدل الحضور</div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px;font-weight:600">الحضور - آخر 30 يوم</div>
+      <div class="att-history-grid">${dots.join('')}</div>
+    </div>
+    <div style="background:var(--bg-card2);border-radius:12px;padding:12px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:13px;color:var(--text2)">المدفوع هذا الشهر</span>
+        <span style="font-size:15px;font-weight:900;color:${paid >= expected ? 'var(--green)' : 'var(--red)'}">${paid.toLocaleString()} ج</span>
+      </div>
+      <div class="pay-progress-bar">
+        <div class="pay-progress-fill" style="width:${expected > 0 ? Math.min(100,paid/expected*100) : 0}%;background:${paid >= expected ? 'var(--green)' : paid > 0 ? '#f59e0b' : 'var(--red)'}"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">من إجمالي ${expected.toLocaleString()} جنيه</div>
+    </div>
+    ${s.phone ? `<div class="whatsapp-btn" onclick="openWhatsApp('${s.phone}','${s.name}')">💬 واتساب ولي الأمر (${s.phone})</div>` : ''}
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="editStudent(${s.id})">✏️ تعديل</button>
+      <button class="btn btn-gold" onclick="closeModal('modal-student-detail');openPaymentModal(${s.id})">💸 تسجيل دفعة</button>
+    </div>
+    <button class="btn btn-danger" style="margin-top:8px" onclick="deleteStudent(${s.id})">🗑️ حذف الطالب</button>
+  `;
+  document.getElementById('student-detail-content').innerHTML = content;
+  openModal('modal-student-detail');
+}
+
+function editStudent(id) {
+  const s = db.students.find(st => st.id === id);
+  if (!s) return;
+  closeModal('modal-student-detail');
+  editingStudentId = id;
+  document.getElementById('s-name').value = s.name;
+  document.getElementById('s-group').value = s.group || '';
+  document.getElementById('s-fee').value = s.fee || '';
+  document.getElementById('s-phone').value = s.phone || '';
+  document.getElementById('s-notes').value = s.notes || '';
+  const subSel = document.getElementById('s-subject');
+  subSel.innerHTML = '<option value="">اختر مادة</option>' + db.subjects.map(sub => `<option ${sub === s.subject ? 'selected' : ''}>${sub}</option>`).join('');
+  openModal('modal-add-student');
+}
+
+function deleteStudent(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا الطالب؟')) return;
+  db.students = db.students.filter(s => s.id !== id);
+  delete db.payments[id];
+  Object.keys(db.attendance).forEach(day => { delete db.attendance[day][id]; });
+  saveDB();
+  closeModal('modal-student-detail');
+  showToast('🗑️ تم حذف الطالب', 'success');
+  renderPage(currentPage);
+}
+
+function openAddLesson() {
+  document.getElementById('l-name').value = '';
+  document.getElementById('l-group').value = '';
+  document.getElementById('l-time').value = '';
+  document.getElementById('l-duration').value = '60';
+  document.getElementById('lesson-edit-id').value = '';
+  document.getElementById('lesson-delete-btn').style.display = 'none';
+  document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('selected'));
+  // Pre-select current schedule day
+  const chip = document.querySelector(`.day-chip[data-day="${scheduleDay}"]`);
+  if (chip) { chip.classList.add('selected'); selectedLessonDay = scheduleDay; }
+  selectColor(document.querySelector('.color-dot'));
+  openModal('modal-add-lesson');
+}
+
+function editLesson(id) {
+  const l = db.lessons.find(ls => ls.id === id);
+  if (!l) return;
+  document.getElementById('l-name').value = l.name;
+  document.getElementById('l-group').value = l.group || '';
+  document.getElementById('l-time').value = l.time;
+  document.getElementById('l-duration').value = l.duration;
+  document.getElementById('lesson-edit-id').value = id;
+  document.getElementById('lesson-delete-btn').style.display = 'flex';
+  document.querySelectorAll('.day-chip').forEach(c => { c.classList.remove('selected'); if (c.dataset.day == l.day) c.classList.add('selected'); });
+  selectedLessonDay = l.day;
+  const colorDot = document.querySelector(`.color-dot[data-color="${l.color}"]`);
+  if (colorDot) selectColor(colorDot);
+  openModal('modal-add-lesson');
+}
+
+function selectDay(el) {
+  document.querySelectorAll('.day-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedLessonDay = parseInt(el.dataset.day);
+}
+
+function selectColor(el) {
+  document.querySelectorAll('.color-dot').forEach(d => d.style.border = '2px solid transparent');
+  el.style.border = '2px solid white';
+  selectedLessonColor = el.dataset.color;
+}
+
+function saveLesson() {
+  const name = document.getElementById('l-name').value.trim();
+  if (!name) { showToast('أدخل اسم الحصة', 'error'); return; }
+  if (selectedLessonDay < 0) { showToast('اختر اليوم', 'error'); return; }
+  const editId = document.getElementById('lesson-edit-id').value;
+  const lesson = {
+    id: editId ? parseInt(editId) : Date.now(),
+    day: selectedLessonDay,
+    time: document.getElementById('l-time').value || '08:00',
+    name,
+    group: document.getElementById('l-group').value.trim(),
+    duration: document.getElementById('l-duration').value,
+    color: selectedLessonColor
+  };
+  if (editId) {
+    const idx = db.lessons.findIndex(l => l.id === parseInt(editId));
+    if (idx >= 0) db.lessons[idx] = lesson;
+  } else {
+    db.lessons.push(lesson);
+  }
+  saveDB();
+  closeModal('modal-add-lesson');
+  showToast('✅ تم حفظ الحصة', 'success');
+  renderSchedule();
+  renderHome();
+}
+
+function deleteLesson() {
+  const editId = document.getElementById('lesson-edit-id').value;
+  if (!editId) return;
+  db.lessons = db.lessons.filter(l => l.id !== parseInt(editId));
+  saveDB();
+  closeModal('modal-add-lesson');
+  showToast('🗑️ تم حذف الحصة', 'success');
+  renderSchedule();
+  renderHome();
+}
+
+function openPaymentModal(studentId) {
+  const s = db.students.find(st => st.id === studentId);
+  if (!s) return;
+  document.getElementById('p-student-id').value = studentId;
+  document.getElementById('p-amount').value = s.fee || '';
+  document.getElementById('p-note').value = '';
+
+  const now = new Date();
+  const monthSel = document.getElementById('p-month');
+  monthSel.innerHTML = MONTHS.map((m, i) => {
+    const key = monthKey2(i, now.getFullYear());
+    return `<option value="${key}" ${i === now.getMonth() ? 'selected' : ''}>${m} ${now.getFullYear()}</option>`;
+  }).join('');
+
+  const initials = s.name.split(' ').map(n => n[0]).join('').substring(0,2);
+  const colorClass = 'color-' + (s.id % 10);
+  document.getElementById('payment-student-info').innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;background:var(--bg-card2);border-radius:12px;padding:12px">
+      <div class="student-avatar ${colorClass}" style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;font-family:Cairo">${initials}</div>
+      <div><div style="font-weight:700">${s.name}</div><div style="font-size:11px;color:var(--text3)">${s.fee || 0} جنيه/حصة</div></div>
+    </div>
+  `;
+  openModal('modal-payment');
+}
+
+function savePayment() {
+  const studentId = parseInt(document.getElementById('p-student-id').value);
+  const amount = parseInt(document.getElementById('p-amount').value) || 0;
+  const month = document.getElementById('p-month').value;
+  if (!amount) { showToast('أدخل المبلغ', 'error'); return; }
+  if (!db.payments[studentId]) db.payments[studentId] = {};
+  db.payments[studentId][month] = (db.payments[studentId][month] || 0) + amount;
+  saveDB();
+  closeModal('modal-payment');
+  showToast('💰 تم تسجيل الدفعة', 'success');
+  renderPage(currentPage);
+  renderHome();
+}
+
+// ===== SETTINGS ACTIONS =====
+function addSubjectPrompt() {
+  const name = prompt('اسم المادة الجديدة:');
+  if (name && name.trim()) {
+    db.subjects.push(name.trim());
+    saveDB();
+    renderSettings();
+    showToast('✅ تم إضافة المادة', 'success');
+  }
+}
+
+function deleteSubject(idx) {
+  if (confirm('حذف المادة "' + db.subjects[idx] + '"?')) {
+    db.subjects.splice(idx, 1);
+    saveDB();
+    renderSettings();
+    showToast('🗑️ تم حذف المادة', 'success');
+  }
+}
+
+function exportData() {
+  const data = JSON.stringify(db, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mualimati_backup_' + dateKey(new Date()) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 تم تصدير البيانات', 'success');
+}
+
+function importDataPrompt() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        db = { ...db, ...data };
+        saveDB();
+        renderPage(currentPage);
+        showToast('✅ تم استيراد البيانات', 'success');
+      } catch {
+        showToast('❌ ملف غير صالح', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function confirmClearData() {
+  if (confirm('هل أنت متأكد من مسح كل البيانات؟ لا يمكن التراجع!')) {
+    localStorage.removeItem('mualimati_pro');
+    db = { students: [], attendance: {}, payments: {}, lessons: [], subjects: ['رياضيات','علوم','عربي','انجليزي','فيزياء','كيمياء','احياء','جيولوجيا'] };
+    renderPage(currentPage);
+    renderHome();
+    showToast('🗑️ تم مسح البيانات', 'success');
+  }
+}
+
+function showInstallGuide() { openModal('modal-install'); }
+function toggleNotifications() { showToast('🔔 لا توجد إشعارات جديدة', 'success'); }
+
+// ===== WHATSAPP =====
+function openWhatsApp(phone, name) {
+  const msg = encodeURIComponent(`السلام عليكم، هذه رسالة بخصوص الطالب/ة ${name}`);
+  const cleanPhone = phone.replace(/\D/g, '');
+  const intlPhone = cleanPhone.startsWith('0') ? '2' + cleanPhone : cleanPhone;
+  window.open(`https://wa.me/${intlPhone}?text=${msg}`, '_blank');
+}
+
+// ===== HELPERS =====
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function monthKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+function monthKey2(month, year) {
+  return `${year}-${String(month+1).padStart(2,'0')}`;
+}
+function formatTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':');
+  const hour = parseInt(h);
+  const ampm = hour >= 12 ? 'م' : 'ص';
+  const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+  return `${h12}:${m} ${ampm}`;
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('active');
+  });
+});
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ===== PWA INSTALL =====
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+function installApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(() => {
+      document.getElementById('install-banner').classList.remove('show');
+    });
+  } else {
+    showInstallGuide();
+  }
+}
+
+// ===== SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ===== INIT =====
+loadDB();
+attCurrentDate = new Date();
+currentPayMonth = new Date().getMonth();
+renderHome();
+
+// Set current schedule day
+scheduleDay = new Date().getDay();
+</script>
+</body>
+</html>
